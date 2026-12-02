@@ -1,0 +1,26 @@
+# Local build and imported upstream workspace
+/upstream/
+*.apk
+*.aab
+*.jar
+*.jks
+*.keystore
+*.p12
+local.properties
+keystore.properties
+signing.properties
+.gradle/
+**/build/
+.idea/
+.env
+.env.*
+/private-data/
+/medical-documents/
+/model-assets/
+/runtime-assets/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.wav
+*.mp3
