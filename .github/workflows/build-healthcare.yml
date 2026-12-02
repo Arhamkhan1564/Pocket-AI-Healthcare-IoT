@@ -1,0 +1,56 @@
+name: Build healthcare test APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android-overlay/**'
+      - 'scripts/**'
+      - '.github/workflows/build-healthcare.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install pinned Android build tools
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Build and test offline healthcare app
+        run: bash scripts/build-healthcare-debug.sh
+      - name: Verify and stage test package
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=upstream/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$apk"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | head -n 8 > apk-info.txt
+          grep -F "package: name='com.pocketai.healthcare.debug'" apk-info.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$apk" > apk-permissions.txt
+          if grep -Fq 'android.permission.INTERNET' apk-permissions.txt; then
+            echo "Unexpected Internet permission" >&2
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$apk" dist/Pocket-AI-Healthcare-test.apk
+          cp apk-info.txt apk-permissions.txt dist/
+          (cd dist && sha256sum Pocket-AI-Healthcare-test.apk > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pocket-AI-Healthcare-test-APK
+          path: dist/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
