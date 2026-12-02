@@ -1,0 +1,48 @@
+name: Publish verified healthcare test APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-test-apk.yml'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: publish-healthcare-v0-2
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download existing successful build
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/46928468633" --jq '.conclusion + " " + .head_sha' | grep -Fx 'success af8fac5bb14497c1ec250961ddcf12f38769f531'
+          gh api "repos/$GH_REPO/actions/artifacts/15633107098" --jq '.name + " " + (.expired | tostring)' | grep -Fx 'Pocket-AI-Healthcare-test-APK false'
+          mkdir -p dist
+          gh run download 46928468633 --name Pocket-AI-Healthcare-test-APK --dir dist
+          cd dist
+          sha256sum --check SHA256SUMS.txt
+          test -s Pocket-AI-Healthcare-test.apk
+          grep -F "package: name='com.pocketai.healthcare.debug'" apk-info.txt
+          if grep -Fq 'android.permission.INTERNET' apk-permissions.txt; then exit 1; fi
+      - name: Publish standalone APK for phone installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v0.2-healthcare-test
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists. Refusing to overwrite assets."
+            exit 1
+          fi
+          gh release create "$tag" dist/Pocket-AI-Healthcare-test.apk dist/SHA256SUMS.txt --target af8fac5bb14497c1ec250961ddcf12f38769f531 --prerelease --title "Pocket AI Healthcare v0.2 — Android test" --notes "Standalone offline Android debug APK from successful build 46928468633. No hosting required after installation. For interface and functionality testing only; not validated for diagnosis or treatment."
