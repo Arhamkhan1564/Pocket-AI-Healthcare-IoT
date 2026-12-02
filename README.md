@@ -2,7 +2,7 @@
 
 Offline voice-controlled healthcare information appliance built around a repurposed Android smartphone motherboard and an ESP32 peripheral.
 
-**Status: early engineering prototype (milestone 0.1).** This is not a medical device, diagnostic system or prescribing tool. No real patient records or unreviewed clinical advice should be stored in this public repository.
+**Status: early engineering prototype (milestone 0.2, UI source preview).** This is not a medical device, diagnostic system or prescribing tool. No real patient records or unreviewed clinical advice should be stored in this public repository.
 
 ## Architecture
 - Android: reuse the original [Pocket AI](https://github.com/Arhamkhan1564/Pocket-ai) app (document ingestion, local retrieval, speech and TTS), adapting it into a separate healthcare edition.
@@ -11,10 +11,14 @@ Offline voice-controlled healthcare information appliance built around a repurpo
 - Medical safety: source-based information, confirmation of critical words, abstention on insufficient evidence and referral for urgent symptoms. Prototype sensors never drive medical recommendations.
 
 ## What exists in this repository today
+- Healthcare Android UI overlay: voice-first home, navy/teal theme, separate device tab, protected administrator flow. See [Android UI and build](docs/ANDROID-UI.md).
 - Version 1 BLE event protocol and Kotlin decoder with eight executable host checks.
 - ESP32 Arduino peripheral starter for heartbeat and debounced button events; not hardware-tested.
 - Pinned upstream checkout script, architecture and development roadmap.
-- No integrated Android APK, clinical dataset, wake word or validated sensor readings yet.
+- No compiled healthcare Android APK, clinical dataset, wake word or validated sensor readings yet.
+
+## Android APK build
+Use `bash scripts/build-healthcare-debug.sh` on a configured Android SDK workstation; see [build requirements](docs/ANDROID-UI.md). No server is needed to operate the installed app.
 
 ## Quick start
 1. Run `bash scripts/checkout-upstream.sh` to obtain the pinned Pocket AI baseline locally. Follow its documented build prerequisites.
