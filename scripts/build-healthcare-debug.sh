@@ -12,5 +12,5 @@ cd upstream
 python3 scripts/fetch-offline-models.py
 python3 scripts/prepare-onnxruntime-android.py --ndk "$sdk/ndk/27.2.12479018"
 export ANDROID_HOME="$sdk"
-./gradlew testDebugUnitTest lintDebug assembleDebug
+./gradlew --init-script ../scripts/robolectric-ci.gradle testDebugUnitTest lintDebug assembleDebug
 echo "APK: upstream/app/build/outputs/apk/debug/app-debug.apk (debug signing only)"
