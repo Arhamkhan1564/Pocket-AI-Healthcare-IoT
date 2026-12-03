@@ -1,0 +1,7 @@
+# v0.3 direct answers and quicker voice turns
+
+Admin → Training: enter one question variation per line (or use |). Enter the exact answer once and confirm. Example: AOA, Assalamualaikum, Assalam o Alaikum on separate lines → Wa Alaikum Assalam. Case/spacing/end punctuation normalized; different spellings need an alias. Conflicting answers cause an unknown response; edit the conflicting entries.
+
+Exact aliases skip local AI generation, semantic search and translation. Document search uses existing keyword retrieval with conservative extractive checks: explicit Q: ... A: ... (one answer line), or a complete definition matching What is/are X. Unknown, ambiguous or unrelated content receives I don't know. Original language is retained. Sources are displayed separately, not read aloud. Free-form paraphrase and arbitrary document Q&A are not solved by this update. Explicit alias matching is conservative and does not remove medical urgent/personal-treatment safeguards.
+
+Tap-to-talk and foreground appliance recording may end after approximately 900 ms of quiet following detected speech; tap-to-talk retains transcript confirmation. Energy endpoint can be affected by noise/quiet speech, and manual finish remains available. Offline recognizer still loads models and recognition speed depends on device; no Siri-level latency guarantee. Added source tests, Android CI and actual phone acceptance still pending. Existing debug APK may use a different signing key: export a private backup before replacing/uninstalling v0.2. Do not put personal medical data in GitHub.
